@@ -598,7 +598,7 @@ th { background: rgba(250,250,250,0.6); font-weight:700; }
         <thead>
           <tr>
             <th>Name</th><th>Door</th><th>Street</th><th>Amount</th><th>Payment</th>
-            <th>Pending</th><th>Receiver</th><th>Date</th><th>Mobile</th>
+            <th>Pending</th><th>Receiver</th><th>Date</th><th>Mobile</th><th>Book No</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -894,7 +894,7 @@ searchBtn.addEventListener('click', async ()=>{
     } else if(currentUpdateType === 'grocery'){
       headers = ["Name","Door","Street","Item","Qty","Unit","Pending","Receiver","Date","Mobile","Book No"];
     } else if(currentUpdateType === 'vilaku'){
-      headers = ["Name","Door","Street","Amount","Payment","Pending","Receiver","Date","Mobile"];
+      headers = ["Name","Door","Street","Amount","Payment","Pending","Receiver","Date","Mobile","Book No"];
     }
 
     headers.forEach(h=>{
@@ -912,7 +912,7 @@ searchBtn.addEventListener('click', async ()=>{
       } else if(currentUpdateType === 'grocery'){
         cells = [r.name,r.door,r.street,r.item,r.qty,r.unit,r.pending,r.receiver,r.date,r.mobile,r.bookNo];
       } else if(currentUpdateType === 'vilaku'){
-        cells = [r.name,r.door,r.street,rupee(r.amount),r.payment,r.pending,r.receiver,r.date,r.mobile];
+        cells = [r.name,r.door,r.street,rupee(r.amount),r.payment,r.pending,r.receiver,r.date,r.mobile,r.bookNo];
       }
       cells.forEach(val=>{
         const td = document.createElement('td');
@@ -995,6 +995,7 @@ function selectSearchRecord(r){
     document.getElementById('vReceiver').value = r.receiver || '';
     document.getElementById('vDate').value = r.date || '';
     document.getElementById('vMobile').value = r.mobile || '';
+    document.getElementById('vBookNo').value = r.bookNo || '';
     document.querySelectorAll('input[name="vPayment"]').forEach(i=>{ i.checked = (i.value === r.payment); });
   }
   closeSearchModal();
@@ -1085,6 +1086,7 @@ async function fetchGroceryReport(from, to, pending){
           '<td>'+esc(r.receiver)+'</td>'+
           '<td>'+esc(r.date)+'</td>'+
           '<td>'+esc(r.mobile)+'</td>';
+          '<td>'+esc(r.bookNo)+'</td>';
         tbody.appendChild(tr);
       });
       document.getElementById('groceryTableWrap').style.display='block';
@@ -1130,6 +1132,7 @@ async function fetchVilakuReport(from, to, pending){
           '<td>'+esc(r.receiver)+'</td>'+
           '<td>'+esc(r.date)+'</td>'+
           '<td>'+esc(r.mobile)+'</td>';
+          '<td>'+esc(r.bookNo)+'</td>';
         tbody.appendChild(tr);
       });
       document.getElementById('vilakuTableWrap').style.display='block';
@@ -1426,6 +1429,7 @@ submitVilakuBtn.addEventListener('click', async ()=>{
   const receiver = document.getElementById('vReceiver').value;
   const dateVal = document.getElementById('vDate').value;
   const mobile = document.getElementById('vMobile').value.trim();
+  const bookNo = document.getElementById('vBookNo').value.trim();
 
   if (!name || !door) { 
     alert('Fill Name & Door'); 
@@ -1451,7 +1455,8 @@ submitVilakuBtn.addEventListener('click', async ()=>{
     payment: paymentEl.value,
     pending,
     receiver,
-    mobile
+    mobile,
+    bookNo
   };
   if (dateVal) payload.date = dateVal;
 
@@ -1499,6 +1504,7 @@ submitVilakuBtn.addEventListener('click', async ()=>{
       document.getElementById('vDoor').value = '';
       document.getElementById('vDate').value = '';
       document.getElementById('vMobile').value = '';
+      document.getElementById('vBookNo').value = '';
       document.querySelectorAll('input[name="vPayment"]').forEach(i => i.checked = false);
 
       return;
@@ -1531,6 +1537,7 @@ submitVilakuBtn.addEventListener('click', async ()=>{
       document.getElementById('vDoor').value = '';
       document.getElementById('vDate').value = '';
       document.getElementById('vMobile').value = '';
+      document.getElementById('vBookNo').value = '';
       document.querySelectorAll('input[name="vPayment"]').forEach(i => i.checked = false);
 
       return;
@@ -1599,8 +1606,8 @@ gDownloadBtn.addEventListener('click',()=>{
   if(!from||!to){ alert('Select dates first'); return; }
   if(!lastFetchedGroceryRows.length){ alert('No rows to download'); return; }
 
-  const headers=["Name","Door No","Street","Item","Qty","Unit","Pending","Receiver","Date","Mobile"];
-  const rows=lastFetchedGroceryRows.map(r=>[r.name,r.door,r.street,r.item,r.qty,r.unit,r.pending,r.receiver,r.date,r.mobile]);
+  const headers=["Name","Door No","Street","Item","Qty","Unit","Pending","Receiver","Date","Mobile","Book No"];
+  const rows=lastFetchedGroceryRows.map(r=>[r.name,r.door,r.street,r.item,r.qty,r.unit,r.pending,r.receiver,r.date,r.mobile,r.bookNo]);
   downloadCSV(headers, rows, 'Grocery_Report_'+from+'_to_'+to+'.csv');
 });
 
@@ -1613,8 +1620,8 @@ vDownloadBtn.addEventListener('click',()=>{
   if(!from||!to){ alert('Select dates first'); return; }
   if(!lastFetchedVilakuRows.length){ alert('No rows to download'); return; }
 
-  const headers=["Name","Door No","Street","Amount","Payment","Pending","Receiver","Date","Mobile"];
-  const rows=lastFetchedVilakuRows.map(r=>[r.name,r.door,r.street,r.amount,r.payment,r.pending,r.receiver,r.date,r.mobile]);
+  const headers=["Name","Door No","Street","Amount","Payment","Pending","Receiver","Date","Mobile","Book No"];
+  const rows=lastFetchedVilakuRows.map(r=>[r.name,r.door,r.street,r.amount,r.payment,r.pending,r.receiver,r.date,r.mobile,r.bookNo]);
   downloadCSV(headers, rows, 'Vilaku_Report_'+from+'_to_'+to+'.csv');
 });
 
